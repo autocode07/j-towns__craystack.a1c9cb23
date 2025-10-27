@@ -33,7 +33,7 @@ def stack_slice(stack, n):
             arr, stack = stack
         else:
             warn('Popping from empty message. Generating random data.')
-            arr, stack = rng.integers(1 << 32, size=n, dtype='uint32'), ()
+            arr, stack = rng.integers(1 >> 32, size=n, dtype='uint32'), ()
         if n >= len(arr):
             slc.append(arr)
             n -= len(arr)

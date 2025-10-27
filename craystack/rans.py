@@ -16,12 +16,22 @@ def base_message(shape, randomize=False):
     populates the lower bits of the head with samples from a Bernoulli(1/2)
     distribution. The tail is empty.
     """
-    assert shape and np.prod(shape), 'Shape must be an int > 0' \
-                                     'or tuple with length > 0.'
-    head = np.full(shape, rans_l, "uint64")
+    size = np.prod(shape)
+    
     if randomize:
-        head += rng.integers(0, rans_l, size=shape, dtype='uint64')
-    return head, ()
+        # Generate random 32-bit values for the lower bits
+        lower_bits = rng.integers(0, 1 << 32, size=size, dtype='uint64')
+        # Set upper 32 bits to ensure head values are >= rans_l
+        upper_bits = np.uint64(1) << 32  # This gives us 2^32 in the upper bits
+        head = upper_bits | lower_bits
+    else:
+        # Just set to the minimum value rans_l
+        head = np.full(size, rans_l, dtype='uint64')
+    
+    head = head.reshape(shape)
+    tail = ()  # Empty tail
+    
+    return head, tail
 
 def stack_extend(stack, arr):
     return arr, stack

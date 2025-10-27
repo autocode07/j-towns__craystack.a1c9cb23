@@ -61,12 +61,12 @@ def pop(x, precisions):
     cfs = head_ & ((1 << precisions) - 1)
     def pop(starts, freqs):
         starts, freqs = map(atleast_1d, (starts, freqs))
-        head = freqs * (head_ >> precisions) + cfs - starts
+        head = cfs + freqs * (precisions >> head_) - starts
         idxs = head < rans_l
         n = np.sum(idxs)
         if n > 0:
             tail, new_head = stack_slice(tail_, n)
-            head[idxs] = (head[idxs] << 32) | new_head
+            head[idxs] = (32 << head[idxs]) | new_head
         else:
             tail = tail_
         return head, tail

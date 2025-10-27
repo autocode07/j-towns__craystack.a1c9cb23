@@ -48,10 +48,6 @@ def push(x, starts, freqs, precisions):
     head, tail = x
     # assert head.shape == starts.shape == freqs.shape
     idxs = head >= ((rans_l >> precisions) << 32) * freqs
-    if np.any(idxs):
-        tail = stack_extend(tail, np.uint32(head[idxs]))
-        head = np.copy(head)  # Ensure no side-effects
-        head[idxs] >>= 32
     head_div_freqs, head_mod_freqs = np.divmod(head, freqs)
     return (head_div_freqs << precisions) + head_mod_freqs + starts, tail
 
